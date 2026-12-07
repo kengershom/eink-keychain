@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebl</title>
+<style>
+  :root {
+    --bg: #ffffff; --card: #f5f5f7; --label: #1d1d1f; --label2: #6e6e73; --label3: #86868b;
+    --fill: rgba(120,120,128,.12); --fill2: rgba(120,120,128,.2); --sep: rgba(60,60,67,.14);
+    --blue: #0071e3; --blue-hover: #0077ed; --red: #ff3b30; --green: #34c759;
+    --shadow: none;
+    --well: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--label);
+         font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+         letter-spacing: -0.022em; -webkit-font-smoothing: antialiased; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 20px 64px; }
+  header { margin-bottom: 32px; }
+  .logo { display: block; height: 44px; width: auto; color: var(--label); }
+  .tagline { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: -0.015em; margin: 20px 0 6px; }
+  .sub { color: var(--label2); font-size: 17px; margin: 0; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid > * { min-width: 0; }
+  @media (max-width: 420px) { .tools { gap: 6px; } .tool { font-size: 10px; } }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } main { padding-top: 32px; } }
+  .card { background: var(--card); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+  .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--label3); margin: 0 0 12px; }
+
+  #drop { border-radius: 12px; aspect-ratio: 1; display: grid; place-items: center; text-align: center;
+          color: var(--label2); cursor: pointer; position: relative; overflow: hidden; background: var(--well);
+          outline: 1.5px dashed var(--fill2); outline-offset: -1.5px; transition: outline-color .2s, background .2s; }
+  #drop.over { outline-color: var(--blue); background: color-mix(in srgb, var(--blue) 8%, var(--well)); }
+  #drop .cta { display: grid; gap: 10px; justify-items: center; font-size: 15px; }
+  #drop .cta svg { width: 40px; height: 40px; color: var(--blue); }
+  #drop .cta b { color: var(--blue); font-weight: 500; }
+  #src { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; display: none; }
+  #src:active { cursor: grabbing; }
+  #out { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 12px; display: block; background: #f5f4ee; }
+
+  .field { margin-top: 18px; }
+  .field-head { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; }
+  .field-head span:last-child { color: var(--label2); font-variant-numeric: tabular-nums; }
+  .hint { font-size: 13px; color: var(--label2); margin-top: 10px; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; --p: 50%; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, var(--blue) var(--p), var(--fill2) var(--p)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; margin-top: -10px; box-shadow: 0 0.5px 4px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.04); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--fill2); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--blue); }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff;
+    box-shadow: 0 0.5px 4px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.15); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 35%, transparent); }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--fill); border-radius: 9px; padding: 2px; }
+  .seg button { all: unset; text-align: center; font-size: 13px; font-weight: 500; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+                color: var(--label); transition: background .2s, box-shadow .2s; }
+  .seg button.on { background: #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); }
+  #dither { display: none; }
+
+  .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 20px; }
+  .tool { all: unset; display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--fill);
+          color: var(--blue); font-size: 11px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .15s, transform .1s; }
+  .tool svg { width: 20px; height: 20px; }
+  .tool:hover { background: var(--fill2); }
+  .tool:active { transform: scale(.96); }
+  .tool.on { background: var(--blue); color: #fff; }
+  .tool:focus-visible, .btn:focus-visible, .seg button:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 2px; }
+
+  .send { margin-top: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .btn { all: unset; font-size: 17px; font-weight: 400; padding: 12px 24px; border-radius: 980px; background: var(--blue); color: #fff;
+         cursor: pointer; transition: background .15s, transform .1s, opacity .2s; }
+  .btn:hover { background: var(--blue-hover); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .35; cursor: default; transform: none; background: var(--blue); }
+  .send .hint { margin: 0; flex: 1; min-width: 200px; }
+  #status { font-size: 15px; margin-top: 14px; min-height: 22px; display: flex; gap: 8px; align-items: center; color: var(--label2); }
+  #status:empty { display: none; }
+  #status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+  #status.err { color: var(--red); }
+  #status.err::before { background: var(--red); }
+  #status.ok { color: var(--green); }
+  #status.ok::before { background: var(--green); }
+
+  /* ---- full-screen layout ---- */
+  html, body { height: 100%; }
+  main { max-width: none; height: 100vh; padding: 24px 32px; display: grid; grid-template-rows: auto 1fr; gap: 20px; }
+  header { margin: 0; display: flex; align-items: center; gap: 20px; }
+  .logo { height: 36px; flex: none; }
+  .titles { border-left: 1px solid var(--sep); padding-left: 20px; }
+  .tagline { font-size: 21px; margin: 0; line-height: 1.2; }
+  .sub { font-size: 14px; }
+  .workspace { display: grid; grid-template-columns: 1fr 1fr 320px; gap: 20px; min-height: 0; }
+  .pane { display: flex; flex-direction: column; min-height: 0; }
+  .stage { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+  .stage > #drop, .stage > #out { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); aspect-ratio: auto; }
+  .side { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+  .side-scroll { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+  .side-foot { padding: 16px 20px 20px; border-top: 1px solid var(--sep); }
+  .side-foot .btn { display: block; width: 100%; text-align: center; box-sizing: border-box; }
+  .side-foot .hint { margin-top: 8px; font-size: 12px; }
+  #status { margin-top: 10px; font-size: 14px; }
+  .tools { margin-top: 14px; }
+  @media (max-width: 760px) {
+    main { height: auto; }
+    .workspace { grid-template-columns: 1fr 1fr; }
+    .side { grid-column: 1 / -1; }
+    .stage { flex: none; container-type: inline-size; }
+    .stage > #drop, .stage > #out { width: 100%; height: auto; aspect-ratio: 1; }
+  }
+  @media (max-width: 640px) {
+    main { padding: 20px 16px; }
+    header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .titles { border: 0; padding: 0; }
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .side .field { margin-top: 12px; }
+  .side .field-head { margin-bottom: 2px; font-size: 14px; }
+  .side input[type=range] { height: 24px; }
+  .side .hint { margin-top: 4px; font-size: 12px; }
+  .side .eyebrow { margin-bottom: 8px; }
+  .pane .stage { padding-top: 4px; }
+  @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr 1fr 280px; gap: 14px; } main { padding: 18px 20px; gap: 14px; } }
+  @media (max-height: 700px) {
+    main { padding-top: 16px; padding-bottom: 16px; gap: 14px; }
+    .logo { height: 28px; } .tagline { font-size: 18px; } .sub { font-size: 13px; }
+    .card { padding: 14px; } .side { padding: 0; } .side-scroll { padding: 14px; } .side-foot { padding: 12px 14px 14px; }
+    .side .field { margin-top: 8px; } .tools { margin-top: 10px; } .tool { padding: 7px 2px; }
+    .side .hint { display: none; } .eyebrow { margin-bottom: 8px; }
+    .side .eyebrow[style] { margin-top: 14px !important; }
+  }
+  .actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .actions #status { margin: 0; max-width: 420px; font-size: 14px; line-height: 1.3; }
+  .actions .btn { white-space: nowrap; }
+  @media (max-width: 640px) { .actions { margin-left: 0; width: 100%; flex-direction: column-reverse; align-items: stretch; } .actions .btn { text-align: center; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="logo" viewBox="0 0 55 28" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pebl">
+      <path d="M20.801 22H18.491V6.985H24.749C27.584 6.985 29.663 8.308 29.663 11.458C29.663 14.608 27.584 15.91 24.749 15.91H20.801V22ZM20.801 13.915H24.644C26.387 13.915 27.269 13.138 27.269 11.458C27.269 9.757 26.387 8.98 24.644 8.98H20.801V13.915ZM39.5543 16.414C39.5543 16.708 39.5543 17.023 39.5333 17.191H31.3013C31.3433 18.976 32.3933 20.635 34.5143 20.635C36.4043 20.635 37.1393 19.417 37.3283 18.703H39.4283C38.8613 20.761 37.2863 22.315 34.4723 22.315C31.0703 22.315 29.1803 19.9 29.1803 16.624C29.1803 13.264 31.1963 10.954 34.4723 10.954C37.7273 10.954 39.5543 13.096 39.5543 16.414ZM31.3013 15.574H37.4123C37.4123 13.894 36.2363 12.634 34.4093 12.634C32.6873 12.634 31.4273 13.81 31.3013 15.574ZM45.6897 10.975C48.4197 10.975 50.4987 13.117 50.4987 16.645C50.4987 20.173 48.4197 22.294 45.6897 22.294C44.0097 22.294 42.9807 21.538 42.3927 20.677H42.3507V22H40.2927V6.985H42.3507V12.55H42.3927C42.9807 11.794 44.0097 10.975 45.6897 10.975ZM45.3537 20.593C47.3697 20.593 48.3357 18.745 48.3357 16.645C48.3357 14.545 47.3697 12.697 45.3537 12.697C43.5057 12.697 42.3717 14.209 42.3717 16.645C42.3717 19.06 43.5057 20.593 45.3537 20.593ZM53.3273 22H51.2693V6.985H53.3273V22Z" fill="currentColor"/>
+      <ellipse cx="7" cy="20.1333" rx="7" ry="1.86667" fill="currentColor"/>
+      <ellipse cx="6.89121" cy="15.7275" rx="6.57116" ry="2.09082" transform="rotate(-15 6.89121 15.7275)" fill="currentColor"/>
+      <ellipse cx="6.89123" cy="10.8464" rx="6.57116" ry="2.09082" transform="rotate(-30 6.89123 10.8464)" fill="currentColor"/>
+    </svg>
+    <div class="titles">
+      <h1 class="tagline">Put a picture on your Pebl.</h1>
+      <p class="sub">Drop an image, tune it, plug in over USB‑C, and send. Takes about 20 seconds.</p>
+    </div>
+    <div class="actions">
+      <div id="status"></div>
+      <button class="btn" id="send" disabled>Send to Pebl</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="card pane">
+      <p class="eyebrow">Image</p>
+      <div class="stage">
+        <div id="drop">
+        <span class="cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
+          <span>Drop an image here<br><b>or choose a file</b></span>
+        </span>
+        <canvas id="src" width="400" height="400"></canvas>
+      </div>
+      </div>
+      <input id="file" type="file" accept="image/*" hidden>
+    </section>
+
+    <section class="card pane">
+      <p class="eyebrow">Preview on Pebl</p>
+      <div class="stage"><canvas id="out" width="200" height="200"></canvas></div>
+    </section>
+
+    <aside class="card side">
+      <div class="side-scroll">
+        <p class="eyebrow">Crop</p>
+        <div class="field" style="margin-top:0">
+          <div class="field-head"><span>Zoom</span><span id="zv">1.0×</span></div>
+          <input id="zoom" type="range" min="1" max="4" step="0.05" value="1">
+        </div>
+        <div class="hint">Drag the image to move it. Scroll to zoom.</div>
+        <div class="tools">
+        <button class="tool" id="rot" title="Rotate 90°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Rotate</button>
+        <button class="tool" id="fliph" title="Flip horizontally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7L3 12l5 5V7z"/><path d="M16 7l5 5-5 5V7z"/></svg>Mirror</button>
+        <button class="tool" id="flipv" title="Flip vertically"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8l5-5 5 5H7z"/><path d="M7 16l5 5 5-5H7z"/></svg>Flip</button>
+        <button class="tool" id="invert" title="Invert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>Invert</button>
+        <button class="tool" id="reset" title="Reset adjustments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg>Reset</button>
+      </div>
+
+        <p class="eyebrow" style="margin-top:24px">Adjust</p>
+        <div class="field" style="margin-top:0">
+          <div class="field-head"><span>Brightness</span></div>
+          <input id="bright" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Contrast</span></div>
+          <input id="contrast" type="range" min="0.5" max="2.5" step="0.05" value="1.2">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Red</span><span id="rv"></span></div>
+          <input id="redk" type="range" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Shading</span></div>
+          <div class="seg" id="seg">
+            <button data-v="atkinson">Soft</button>
+            <button data-v="floyd">Fine</button>
+            <button data-v="none">Flat</button>
+          </div>
+          <select id="dither"><option value="atkinson">a</option><option value="floyd">f</option><option value="none">n</option></select>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const W = 200, H = 200, ROW = 25, PLANE = 5000;
+const srcC = $('src'), sctx = srcC.getContext('2d');
+const outC = $('out'), octx = outC.getContext('2d');
+const work = document.createElement('canvas'); work.width = W; work.height = H;
+const wctx = work.getContext('2d', { willReadFrequently: true });
+
+let img = null, zoom = 1, cx = 0.5, cy = 0.5, inverted = false, rot = 0, fx = 1, fy = 1;
+let blackPlane = new Uint8Array(PLANE), redPlane = new Uint8Array(PLANE);
+
+// ---------- load ----------
+function load(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const i = new Image();
+  i.onload = () => { img = i; zoom = 1; cx = cy = 0.5; $('zoom').value = 1;
+    srcC.style.display = 'block'; $('drop').querySelector('span').style.display = 'none';
+    $('send').disabled = false; render(); };
+  i.src = URL.createObjectURL(file);
+}
+$('drop').onclick = e => { if (!img) $('file').click(); };
+$('file').onchange = e => load(e.target.files[0]);
+['dragover','dragenter'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+document.addEventListener('drop', e => load(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => { const f = [...e.clipboardData.files][0]; if (f) load(f); });
+
+// ---------- crop ----------
+function cropRect() {
+  const side = Math.min(img.width, img.height) / zoom;
+  let sx = cx * img.width - side / 2, sy = cy * img.height - side / 2;
+  sx = Math.max(0, Math.min(img.width - side, sx));
+  sy = Math.max(0, Math.min(img.height - side, sy));
+  cx = (sx + side / 2) / img.width; cy = (sy + side / 2) / img.height;
+  return [sx, sy, side];
+}
+let drag = null;
+srcC.onpointerdown = e => { if (!img) return; drag = { x: e.clientX, y: e.clientY, cx, cy }; srcC.setPointerCapture(e.pointerId); };
+srcC.onpointermove = e => {
+  if (!drag) return;
+  const r = srcC.getBoundingClientRect(), side = Math.min(img.width, img.height) / zoom;
+  cx = drag.cx - (e.clientX - drag.x) / r.width * side / img.width;
+  cy = drag.cy - (e.clientY - drag.y) / r.height * side / img.height;
+  render();
+};
+srcC.onpointerup = () => drag = null;
+srcC.onwheel = e => { e.preventDefault(); zoom = Math.max(1, Math.min(4, zoom * (e.deltaY < 0 ? 1.08 : 1/1.08))); $('zoom').value = zoom; render(); };
+$('zoom').oninput = e => { zoom = +e.target.value; render(); };
+
+// ---------- convert ----------
+['bright','contrast','redk','dither'].forEach(id => $(id).oninput = render);
+$('invert').onclick = () => { inverted = !inverted; render(); };
+$('rot').onclick = () => { rot = (rot + 1) % 4; render(); };
+$('fliph').onclick = () => { fx = -fx; render(); };
+$('flipv').onclick = () => { fy = -fy; render(); };
+$('reset').onclick = () => { $('bright').value = 0; $('contrast').value = 1.2; $('redk').value = 50; $('dither').value = 'atkinson'; inverted = false; rot = 0; fx = fy = 1; render(); };
+
+function render() {
+  if (!img) return;
+  const [sx, sy, side] = cropRect();
+  $('zv').textContent = zoom.toFixed(1) + '×';
+  sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, 400, 400);
+  sctx.drawImage(img, sx, sy, side, side, 0, 0, 400, 400);
+
+  wctx.fillStyle = '#fff'; wctx.fillRect(0, 0, W, H);
+  wctx.save();
+  wctx.translate(W / 2, H / 2);
+  wctx.scale(fx, fy);
+  wctx.rotate(rot * Math.PI / 2);
+  wctx.drawImage(img, sx, sy, side, side, -W / 2, -H / 2, W, H);
+  wctx.restore();
+  const d = wctx.getImageData(0, 0, W, H).data;
+
+  const bright = +$('bright').value, con = +$('contrast').value, rk = +$('redk').value;
+  // red pick-up 0 = off; higher = more pixels count as red
+  const ratio = 2.6 - rk / 100 * 1.4;            // 2.6 (strict) .. 1.2 (loose)
+  $('rv').textContent = rk === 0 ? 'off' : rk + '%';
+  const lum = new Float32Array(W * H), isRed = new Uint8Array(W * H);
+  for (let p = 0; p < W * H; p++) {
+    const r = d[p*4], g = d[p*4+1], b = d[p*4+2];
+    if (rk > 0 && r > 70 && r > ratio * g && r > ratio * b) { isRed[p] = 1; continue; }
+    let v = (0.299*r + 0.587*g + 0.114*b) / 255;
+    v = (v - 0.5) * con + 0.5 + bright;
+    if (inverted) v = 1 - v;
+    lum[p] = Math.max(0, Math.min(1, v));
+  }
+
+  const mode = $('dither').value, black = new Uint8Array(W * H);
+  const spread = mode === 'atkinson'
+    ? [[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]]
+    : [[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x;
+    if (isRed[p]) continue;
+    const v = lum[p], on = v < 0.5;
+    black[p] = on ? 1 : 0;
+    if (mode === 'none') continue;
+    const err = v - (on ? 0 : 1);
+    for (const [dx, dy, k] of spread) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || nx >= W || ny >= H) continue;
+      const q = ny * W + nx;
+      if (!isRed[q]) lum[q] += err * k;
+    }
+  }
+
+  blackPlane = new Uint8Array(PLANE); redPlane = new Uint8Array(PLANE);
+  const o = octx.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x, byte = y * ROW + (x >> 3), bit = 0x80 >> (x & 7);
+    let c = [245, 244, 238];
+    if (isRed[p]) { redPlane[byte] |= bit; c = [200, 16, 46]; }
+    else if (black[p]) { blackPlane[byte] |= bit; c = [20, 20, 20]; }
+    o.data.set([...c, 255], p * 4);
+  }
+  octx.putImageData(o, 0, 0);
+}
+
+// ---------- send over USB ----------
+const status = (msg, err) => { $('status').textContent = msg; $('status').className = err ? 'err' : ''; };
+if (!('serial' in navigator)) {
+  status('This page needs Google Chrome (or Edge) — Safari can’t talk to USB devices.', true);
+}
+
+$('send').onclick = async () => {
+  if (!('serial' in navigator)) return;
+  $('send').disabled = true;
+  let port, reader, writer, buf = '', heard = '', lines = [], reading = true;
+  try {
+    const known = (await navigator.serial.getPorts()).filter(p => p.getInfo().usbVendorId === 0x303a);
+    port = known.length === 1 ? known[0] : await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    await port.open({ baudRate: 115200, bufferSize: 16384 });
+    try { await port.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {}
+    reader = port.readable.getReader(); writer = port.writable.getWriter();
+    const dec = new TextDecoder();
+    (async () => {
+      try { while (reading) { const { value, done } = await reader.read(); if (done) break;
+        heard += dec.decode(value); buf += dec.decode(value); let i; while ((i = buf.indexOf('\n')) >= 0) { lines.push(buf.slice(0, i).trim()); buf = buf.slice(i + 1); } } }
+      catch (e) {}
+    })();
+    const waitFor = async (word, ms, ping) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const i = lines.indexOf(word); if (i >= 0) { lines.splice(0, i + 1); return true; }
+        if (lines.some(l => l.startsWith('ERR'))) throw new Error(lines.find(l => l.startsWith('ERR')));
+        if (ping) await writer.write(new TextEncoder().encode('?\n'));
+        await new Promise(r => setTimeout(r, ping ? 400 : 100));
+      }
+      return false;
+    };
+    status('Connecting…');
+    if (!await waitFor('READY', 10000, true)) throw new Error(heard.trim()
+      ? 'Frame answered, but not with the eink_frame sketch. It said: “' + heard.trim().slice(-120) + '”. Upload eink_frame.ino once from Arduino.'
+      : 'Frame stayed silent. Upload eink_frame.ino once from Arduino (and close its Serial Monitor), then try again.');
+    lines = [];
+    status('Sending picture…');
+    const payload = new Uint8Array(4 + PLANE * 2);
+    payload.set(new TextEncoder().encode('IMG\n'), 0);
+    payload.set(blackPlane, 4); payload.set(redPlane, 4 + PLANE);
+    await writer.write(payload);
+    if (!await waitFor('GOT', 8000)) throw new Error('Picture didn’t arrive. Try again.');
+    status('Drawing… (the screen flashes for ~20 s)');
+    if (!await waitFor('DONE', 60000)) throw new Error('Screen didn’t confirm the refresh. Check the display wires.');
+    const tl = heard.match(/TIME (\d+)/), ms = tl ? +tl[1] : null;
+    if (ms !== null && ms < 3000)
+      throw new Error('Picture arrived, but the screen didn’t refresh (took ' + ms + ' ms; a real refresh takes ~15 s). This is the display wiring: check the BUSY (purple), RST (white), CS (orange) and power wires, then send again.');
+    status('Done ✓ Screen refreshed in ' + (ms ? (ms / 1000).toFixed(1) + ' s' : '?') + '. You can unplug the frame.');
+  } catch (e) {
+    status(e.name === 'NotFoundError' ? 'No port picked. Plug in the frame and choose it in the list.' : e.message, true);
+  } finally {
+    reading = false;
+    try { await reader?.cancel(); reader?.releaseLock(); } catch (e) {}
+    try { writer?.releaseLock(); } catch (e) {}
+    try { await port?.close(); } catch (e) {}
+    $('send').disabled = !img;
+  }
+};
+</script>
+
+<script>
+// Apple-style UI glue: slider fill, segmented control, toggle states, success colour.
+(() => {
+  const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+  const ranges = [...document.querySelectorAll('input[type=range]')];
+  const segBtns = [...document.querySelectorAll('#seg button')];
+  const sel = document.getElementById('dither');
+  const sync = () => {
+    ranges.forEach(fill);
+    segBtns.forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+    document.getElementById('invert').classList.toggle('on', typeof inverted !== 'undefined' && inverted);
+  };
+  segBtns.forEach(b => b.addEventListener('click', () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event('input')); sync(); }));
+  document.addEventListener('input', sync);
+  document.addEventListener('click', () => setTimeout(sync));
+  document.addEventListener('wheel', () => setTimeout(sync), { passive: true });
+  const st = document.getElementById('status');
+  new MutationObserver(() => { if (!st.classList.contains('err') && st.textContent.startsWith('Done')) st.classList.add('ok'); })
+    .observe(st, { childList: true, characterData: true, subtree: true });
+  sync();
+})();
+</script>
+</body>
+</html>
